@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff1f6">
+<title>漫旅 PinkTrip｜智能旅遊規劃與記帳</title>
+<style>
+:root {
+  --bg: #fff9fb;
+  --white: #ffffff;
+  --pink: #db7ea6;
+  --pink-dark: #b65780;
+  --pink-soft: #fff0f6;
+  --blue: #dff0fc;
+  --blue-dark: #5486aa;
+  --blue-soft: #f2f9ff;
+  --ink: #514957;
+  --muted: #968995;
+  --line: #f1e5ed;
+  --danger: #c45a72;
+  --shadow: 0 12px 36px rgba(145, 93, 120, .07);
+  --radius: 22px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 8% 0%, #ffeaf3 0, transparent 35%),
+    radial-gradient(ellipse at 98% 15%, #eaf6ff 0, transparent 32%),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.6;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid #a9d4f0;
+  outline-offset: 3px;
+}
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #eadde6;
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
+}
+input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--pink);
+}
+textarea { resize: vertical; min-height: 85px; }
+label { display: block; font-size: .85rem; font-weight: 650; }
+label > input, label > select, label > textarea { margin-top: 6px; }
+h1, h2, h3, p { margin-top: 0; }
+h2 { font-size: 1.16rem; }
+h3 { font-size: .98rem; }
+small, .muted { color: var(--muted); }
+small { font-size: .77rem; }
+.hidden { display: none !important; }
+.container { max-width: 1320px; margin: auto; padding: 0 26px; }
+.row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.between {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.panel {
+  background: rgba(255,255,255,.96);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.btn {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 14px;
+  background: white;
+  color: var(--ink);
+  font-weight: 650;
+  transition: .18s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--pink-soft);
+  transform: translateY(-1px);
+}
+.btn.primary {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: white;
+}
+.btn.primary:hover:not(:disabled) { background: var(--pink-dark); }
+.btn.blue {
+  background: var(--blue);
+  border-color: #cce3f5;
+  color: var(--blue-dark);
+}
+.btn.blue:hover:not(:disabled) { background: #cee7fa; }
+.btn.small { padding: 5px 10px; font-size: .79rem; }
+.btn.danger { color: var(--danger); }
+header {
+  background: rgba(255,255,255,.8);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  min-height: 76px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px;
+}
+.brand { font-size: 1.3rem; font-weight: 850; letter-spacing: -.5px; }
+.brand span { color: var(--pink); }
+.brand small { font-weight: 500; margin-left: 10px; }
+.hero { padding: 36px 0 22px; }
+.eyebrow { font-size: .76rem; letter-spacing: 2px; color: var(--pink-dark); font-weight: 700; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 8px 0; letter-spacing: -1px; }
+h1 span { color: var(--pink); }
+.hero p { margin-bottom: 0; color: var(--muted); }
+.planner { padding: 24px; margin-bottom: 25px; }
+.search-grid {
+  display: grid; grid-template-columns: 2fr .65fr auto;
+  gap: 15px; align-items: end;
+}
+.search-grid .btn { min-height: 47px; min-width: 160px; }
+.preferences { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 12px; }
+.preference {
+  padding: 6px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: #fffbfd;
+  cursor: pointer;
+  font-weight: 500;
+}
+.preference:has(input:checked) {
+  background: var(--pink-soft);
+  border-color: #ecc1d4;
+  color: var(--pink-dark);
+}
+.preference input { margin: 0 5px 0 0; vertical-align: middle; }
+.layout {
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(330px, 1fr);
+  align-items: start; gap: 24px; padding-bottom: 42px;
+}
+.section-head { margin-bottom: 14px; }
+.section-head h2, .section-head h3 { margin: 0; }
+.badge {
+  display: inline-block;
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+  border-radius: 99px; padding: 3px 10px;
+  font-size: .73rem;
+}
+.badge.blue { background: var(--blue); color: var(--blue-dark); }
+.notice {
+  padding: 12px 15px; background: var(--blue-soft);
+  border: 1px solid #d9eaf7; border-radius: 13px;
+  color: #69849c; font-size: .82rem; margin-bottom: 15px;
+}
+.notice.warning { background: #fff8ec; border-color: #f0e1c3; color: #917c53; }
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding: 3px 2px 13px; }
+.tab {
+  white-space: nowrap; flex-shrink: 0;
+  background: white; border: 1px solid var(--line);
+  color: var(--muted); padding: 10px 16px; border-radius: 13px;
+}
+.tab.active {
+  background: linear-gradient(135deg, #e497b8, #d77ca5);
+  border-color: #d77ca5; color: white;
+}
+.day-summary { padding: 17px 19px; margin-bottom: 14px; }
+.day-summary strong, .day-summary small { display: block; }
+.timeline { min-height: 140px; padding: 3px; }
+.trip-card {
+  display: grid; grid-template-columns: 70px minmax(0,1fr);
+  gap: 16px; padding: 19px; margin-bottom: 14px;
+  transition: .18s;
+}
+.trip-card:hover { box-shadow: 0 10px 28px rgba(151,102,132,.12); }
+.time {
+  color: var(--pink-dark); font-size: .92rem; font-weight: 800;
+  border-right: 1px solid var(--line); padding-right: 12px; text-align: center;
+}
+.time small { display: block; font-weight: 400; margin-top: 4px; }
+.drag-handle {
+  border: 0; color: #c7a8bb; background: transparent;
+  cursor: grab; font-size: 1.4rem; padding: 4px 8px; margin-top: 8px;
+}
+.card-title { margin-bottom: 3px; font-size: 1.02rem; overflow-wrap: anywhere; }
+.card-desc { color: #918490; font-size: .84rem; margin: 8px 0; }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0; }
+.tag {
+  background: var(--blue-soft); color: var(--blue-dark);
+  font-size: .71rem; border-radius: 7px; padding: 2px 7px;
+}
+.transport { font-size: .77rem; color: var(--muted); }
+.note {
+  margin-top: 9px; padding: 8px 10px; background: var(--pink-soft);
+  border-radius: 9px; font-size: .8rem;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.card-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.card-tools select { width: auto; max-width: 160px; font-size: .77rem; padding: 5px 7px; }
+.dragging { opacity: .35; }
+.drag-over { outline: 2px dashed #d992b3; }
+.dropzone { outline: 2px dashed #99c6e8; border-radius: 16px; background: #f0f8ff; }
+.empty {
+  padding: 36px 20px; text-align: center; color: var(--muted);
+  background: #fffdfd; border: 1px dashed #e6c6d7; border-radius: var(--radius);
+}
+.empty .icon { font-size: 2.8rem; margin-bottom: 8px; }
+.side { display: grid; gap: 19px; }
+.budget, .expense-panel { padding: 23px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.total { font-size: 2rem; letter-spacing: -1px; font-weight: 850; margin: 3px 0; color: var(--pink-dark); }
+.progress { height: 9px; border-radius: 99px; background: #f7edf3; overflow: hidden; margin: 12px 0 6px; }
+.progress > div {
+  height: 100%; background: linear-gradient(90deg, #e6a0be, #a9cee9);
+  border-radius: inherit; transition: width .25s;
+}
+.divider { height: 1px; background: var(--line); margin: 18px 0; }
+.category-row { margin-bottom: 12px; }
+.category-label { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; }
+.category-bar { background: #f7f2f6; height: 6px; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+.category-bar > div { height: 100%; border-radius: inherit; }
+.daily-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.daily-table td { border-bottom: 1px solid #f6eef3; padding: 6px 0; }
+.daily-table td:last-child { text-align: right; }
+.expense-fields { display: grid; gap: 12px; }
+.expense-list { max-height: 370px; overflow-y: auto; margin-top: 12px; }
+.expense-row { padding: 12px 0; border-top: 1px solid var(--line); }
+.expense-name { font-weight: 650; font-size: .85rem; overflow-wrap: anywhere; }
+.expense-amount { font-weight: 750; font-size: .85rem; white-space: nowrap; }
+.expense-line { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+.expense-row .row { margin-top: 7px; }
+details summary { cursor: pointer; font-size: .79rem; color: var(--muted); }
+.rates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+dialog {
+  width: min(590px, calc(100% - 28px));
+  max-height: 90dvh; overflow-y: auto;
+  padding: 24px; border: 1px solid var(--line);
+  border-radius: 24px; background: #fff;
+  color: var(--ink); box-shadow: 0 30px 100px #88577833;
+}
+dialog::backdrop { background: rgba(82,63,82,.34); backdrop-filter: blur(3px); }
+.dialog-fields { display: grid; gap: 13px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+#toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: #92627c; color: white; padding: 12px 18px;
+  border-radius: 13px; width: max-content; max-width: calc(100% - 30px);
+  box-shadow: 0 8px 30px #88577833; z-index: 100;
+  font-size: .86rem;
+}
+footer { text-align: center; color: var(--muted); font-size: .75rem; padding-bottom: 26px; }
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  .side { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+@media (max-width: 650px) {
+  .container { padding: 0 15px; }
+  .header-inner { min-height: 70px; }
+  .brand { font-size: 1.12rem; }
+  .brand small, #storageStatus { display: none; }
+  .header-inner .btn { font-size: .75rem; padding: 6px 9px; }
+  .hero { padding-top: 25px; }
+  .planner, .budget, .expense-panel { padding: 18px; }
+  .search-grid { grid-template-columns: 1fr 88px; gap: 12px; }
+  .search-grid .btn { grid-column: 1 / -1; }
+  .side { grid-template-columns: 1fr; }
+  .trip-card { grid-template-columns: 56px minmax(0,1fr); gap: 10px; padding: 16px 12px; }
+  .time { font-size: .83rem; padding-right: 7px; }
+  .card-title { font-size: .96rem; }
+  .day-summary { align-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="container header-inner">
+    <div class="brand">🌸 漫旅 <span>PinkTrip</span><small>留一點時間給喜歡的風景</small></div>
+    <div class="row">
+      <small id="storageStatus" role="status">資料保存在此瀏覽器</small>
+      <button class="btn small" id="exportBtn">匯出備份</button>
+      <button class="btn small" id="importBtn">匯入</button>
+      <button class="btn small danger" id="resetBtn">清空</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="eyebrow">YOUR LITTLE TRAVEL DAYDREAM</div>
+    <h1>下一段旅程，<span>一起慢慢走。</span></h1>
+    <p>粉色的旅行靈感，粉藍色的小帳本。把想去的地方，變成自己的行程。</p>
+  </section>
+
+  <section class="panel planner">
+    <form id="searchForm">
+      <div class="search-grid">
+        <label>旅行目的地
+          <input id="destination" required maxlength="180"
+            placeholder="例如：大阪、京都、奈良">
+        </label>
+        <label>旅遊天數
+          <input id="days" type="number" min="1" max="14" step="1" required>
+        </label>
+        <button class="btn primary" id="generateBtn" type="submit">✦ 生成我的旅程</button>
+      </div>
+      <div class="preferences">
+        <label class="preference"><input type="checkbox" name="pref" value="美食">🍜 美食</label>
+        <label class="preference"><input type="checkbox" name="pref" value="打卡">📷 打卡</label>
+        <label class="preference"><input type="checkbox" name="pref" value="購物">🛍️ 購物</label>
+        <label class="preference"><input type="checkbox" name="pref" value="避開人潮">🫧 避開人潮</label>
+      </div>
+      <small>
+        大阪、京都、奈良、東京、台北、首爾各有 40 筆推薦。
+        每天 5 個安排，同一旅程內不重複，每城市最多 8 天。
+        多城市請以逗號、頓號或換行分隔。
+      </small>
+    </form>
+  </section>
+
+  <div class="layout">
+    <section aria-label="每日行程">
+      <div class="between section-head">
+        <div class="row">
+          <h2>🧳 我的旅行時間軸</h2>
+          <span class="badge" id="tripBadge">等待出發</span>
+        </div>
+        <div class="row">
+          <label class="row" style="font-size:.81rem">
+            <input id="lockTrip" type="checkbox">🔒 鎖定行程
+          </label>
+          <button class="btn blue" id="regenerateBtn">⤨ 換一批行程</button>
+        </div>
+      </div>
+      <div id="tripNotice" class="notice hidden"></div>
+      <div id="dayTabs" class="tabs" role="tablist" aria-label="行程天數"></div>
+      <div id="itinerary"></div>
+      <small id="dragHint" class="hidden">
+        桌面可拖曳 ⠿ 排序，拖到天數分頁可跨天移動。
+        手機請使用 ↑ ↓ 或「移至天數」。排序不會自動改動時間。
+      </small>
+    </section>
+
+    <aside class="side" aria-label="旅行記帳與預算">
+      <section class="panel budget">
+        <div class="between section-head">
+          <h2>🩵 旅行小帳本</h2>
+          <span class="badge blue">即時統計</span>
+        </div>
+        <div class="two-col">
+          <label>統計貨幣
+            <select id="baseCurrency">
+              <option>HKD</option><option>JPY</option><option>TWD</option>
+              <option>KRW</option><option>USD</option><option>EUR</option>
+            </select>
+          </label>
+          <label>旅行總預算
+            <input id="budgetInput" type="number" min="0" max="1000000000" step="0.01">
+          </label>
+        </div>
+
+        <div style="margin-top:17px">
+          <small>總花費 · 換算估值</small>
+          <div class="total" id="totalAmount">HKD 0.00</div>
+          <div class="progress"><div id="budgetFill"></div></div>
+          <small id="budgetRemaining"></small>
+        </div>
+
+        <div class="divider"></div>
+        <h3>分類開支</h3>
+        <div id="categoryStats"></div>
+
+        <div class="divider"></div>
+        <h3>每日小計</h3>
+        <table class="daily-table"><tbody id="dailyStats"></tbody></table>
+
+        <div class="divider"></div>
+        <details>
+          <summary>調整示範匯率</summary>
+          <small style="display:block;margin-top:8px">
+            非即時牌價。下方設定每 1 單位外幣等於多少 HKD；
+            統計透過 HKD 交叉換算，原幣記帳金額保持不變。
+          </small>
+          <div id="ratesFields" class="rates"></div>
+        </details>
+      </section>
+
+      <section class="panel expense-panel" id="expensePanel">
+        <h2 id="expenseFormTitle">＋ 記下一筆花費</h2>
+        <form id="expenseForm" class="expense-fields">
+          <label>項目名稱
+            <input id="expenseName" required maxlength="100" placeholder="例如：拉麵午餐、交通卡">
+          </label>
+          <div class="two-col">
+            <label>分類
+              <select id="expenseCategory">
+                <option>餐飲</option><option>交通</option><option>購物</option>
+                <option>住宿</option><option>門票</option>
+              </select>
+            </label>
+            <label>歸屬天數
+              <select id="expenseDay"></select>
+            </label>
+          </div>
+          <label>關聯行程（選填）
+            <select id="expenseItem"></select>
+          </label>
+          <div class="two-col">
+            <label>金額
+              <input id="expenseAmount" type="number" min="0.01"
+                max="1000000000" step="0.01" required placeholder="0.00">
+            </label>
+            <label>貨幣
+              <select id="expenseCurrency">
+                <option>HKD</option><option>JPY</option><option>TWD</option>
+                <option>KRW</option><option>USD</option><option>EUR</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn primary" type="submit" id="saveExpenseBtn">儲存開支</button>
+            <button class="btn hidden" type="button" id="cancelExpenseEdit">取消編輯</button>
+          </div>
+        </form>
+        <div class="divider"></div>
+        <div class="between section-head">
+          <h3>最近開支</h3>
+          <small id="expenseCount">0 筆</small>
+        </div>
+        <div class="expense-list" id="expenseList"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="container">
+  AI 推薦與社群標籤為本機模擬，未讀取 Instagram、小紅書或 Threads 即時資料。<br>
+  交通、營業、票價與未知城市模板地點請於出發前核實；重要紀錄建議定期匯出備份。
+</footer>
+
+<dialog id="itemDialog">
+  <div class="between section-head">
+    <h2 id="itemDialogTitle">編輯行程</h2>
+    <button class="btn small" id="closeItemDialog" type="button" aria-label="關閉">✕</button>
+  </div>
+  <form id="itemForm">
+    <div class="dialog-fields">
+      <label>景點／項目名稱
+        <input id="itemTitle" maxlength="120" required>
+      </label>
+      <div class="two-col">
+        <label>時間<input id="itemTime" type="time" required></label>
+        <label>停留時間（分鐘）
+          <input id="itemDuration" type="number" min="5" max="720" step="5" required>
+        </label>
+      </div>
+      <div class="two-col">
+        <label>安排天數<select id="itemDay"></select></label>
+        <label>類型
+          <select id="itemType">
+            <option>景點</option><option>餐飲</option><option>咖啡</option><option>自訂</option>
+          </select>
+        </label>
+      </div>
+      <label>簡短介紹<textarea id="itemDescription" maxlength="700"></textarea></label>
+      <label>交通方式<input id="itemTransport" maxlength="200"></label>
+      <label>備註
+        <textarea id="itemNotes" maxlength="1500" placeholder="訂位時間、想吃的餐點、拍照提醒…"></textarea>
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn" id="cancelItemEdit" type="button">取消</button>
+      <button class="btn primary" type="submit">儲存行程</button>
+    </div>
+  </form>
+</dialog>
+
+<input id="importFile" type="file" accept=".json,application/json" class="hidden">
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ==========================================================
+   1. 六城市各 40 筆獨立資料
+   每城市：24 景點 + 8 餐飲 + 8 咖啡／甜點。
+
+   資料列格式：
+   名稱 | 街區 | 偏好代號 | 簡短介紹
+
+   p = 打卡，f = 美食，s = 購物，q = 避開人潮
+   街區巡遊是探索方向，不是假冒具體店家。
+   ========================================================== */
+
+const RAW = {
+  "大阪": {
+    currency: "JPY",
+    transport: "大阪 Metro／JR 或步行",
+    spots: `
+大阪城公園|大阪城|p|沿護城河散步，欣賞天守閣與季節綠地。
+道頓堀|難波|pfs|探索霓虹招牌與河岸街景。
+心齋橋筋商店街|心齋橋|s|比較服飾、藥妝與特色小店。
+黑門市場|難波|fp|以少量多樣方式探索市場小吃。
+中崎町巷弄|梅田|pq|尋找老屋、獨立店與街角風景。
+梅田空中庭園|梅田|p|眺望城市天際線，展望台需購票。
+新世界與通天閣周邊|天王寺|pf|欣賞復古招牌與庶民街區。
+四天王寺|天王寺|pq|在寺院建築與庭園間放慢腳步。
+住吉大社|住吉|pq|欣賞太鼓橋與神社空間。
+中之島公園|中之島|pq|安排河岸綠地與建築散步。
+天神橋筋商店街|天滿|sf|探索生活小店與在地餐馆。
+靭公園|本町|q|在樹蔭與季節花景中休息。
+大阪天滿宮|天滿|pq|認識神社文化與傳統街區。
+大阪生活今昔館|天滿|p|透過街屋展示認識昔日大阪。
+難波八阪神社|難波|p|欣賞特色獅子殿，參拜時保持安靜。
+大阪市中央公會堂|中之島|p|欣賞近代建築外觀與河岸街景。
+大阪中之島美術館|中之島|pq|探索當期藝術展覽與現代建築。
+國立國際美術館|中之島|pq|安排當代藝術展覽，確認休館日。
+天王寺公園 TEN-SHIBA|天王寺|pq|在開放草地休息並串聯周邊街區。
+阿倍野 HARUKAS 周邊|天王寺|ps|探索百貨與高樓街景，展望台另購票。
+堀江選物街區|堀江|ps|穿梭家具、服飾與生活風格小店。
+美國村|心齋橋|ps|探索街頭文化與古著小店。
+鶴橋商店街|鶴橋|fs|認識市場街區與多元飲食文化。
+花博紀念公園鶴見綠地|鶴見|pq|依季節選擇花景與綠地散步路線。
+`,
+    foods: `
+福太郎大阪燒|難波|f|品嚐大阪燒與鐵板料理，預留候位時間。
+美津の大阪燒|難波|fp|體驗道頓堀周邊的粉物料理。
+串かつだるま|天王寺|f|以串炸體驗大阪庶民美食。
+ねぎ焼やまもと|梅田|f|嘗試以蔥香為主角的鐵板料理。
+自由軒 難波本店|難波|f|探索大阪洋食文化與特色咖哩。
+道頓堀今井 本店|難波|f|安排烏龍麵與日式料理。
+千とせ 本店|難波|f|品嚐特色肉吸料理，確認營業時間。
+天滿居酒屋街區巡遊|天滿|f|依預算與當日座位挑選餐館。
+`,
+    cafes: `
+Brooklyn Roasting Company 北濱|北濱|fp|安排河岸周邊的咖啡休息。
+LiLo Coffee Roasters|心齋橋|fp|探索精品咖啡豆與手沖風味。
+喫茶アメリカン|難波|fp|感受昭和喫茶店氛圍與甜點時光。
+中崎町老屋咖啡散步|梅田|fq|沿巷弄挑選當天營業的獨立咖啡館。
+丸福珈琲店 千日前本店|難波|fp|體驗老派喫茶文化與濃厚咖啡。
+北濱 retro|北濱|fp|在歷史建築中安排紅茶與甜點。
+MOTO COFFEE|北濱|fp|在河岸街區安排一段咖啡時光。
+堀江烘焙小店巡遊|堀江|fq|挑選街區內的麵包與甜點小店。
+`
+  },
+  "京都": {
+    currency: "JPY",
+    transport: "京都市巴士／地下鐵或步行",
+    spots: `
+清水寺與清水坂|東山|p|欣賞寺院與山坡街景，建議提早到訪。
+二年坂與三年坂|東山|ps|沿石板坡道探索町屋與小店。
+伏見稻荷大社|伏見|p|沿朱紅鳥居步行，依體力調整山路長度。
+嵐山竹林|嵐山|p|欣賞竹林步道，清晨通常較適合散步。
+渡月橋|嵐山|pq|在河岸與山景間安排舒適步行。
+錦市場|四條|fs|探索京都食材、漬物與特色小吃。
+祇園白川|東山|p|欣賞河道、石橋與町屋街景。
+哲學之道|左京|pq|沿水道觀察季節樹影與住宅街景。
+南禪寺水路閣|左京|pq|欣賞紅磚拱廊與寺院光影。
+下鴨神社|出町柳|q|穿過糺之森，體驗森林參道。
+京都御苑|御所|q|在開闊綠地與碎石步道放慢腳步。
+岡崎疏水周邊|岡崎|pq|沿疏水探索文化設施與城市風景。
+金閣寺|北區|p|欣賞金色建築與池泉庭園。
+銀閣寺|左京|pq|探索庭園、砂景與山坡步道。
+龍安寺|右京|pq|安排枯山水庭園觀賞。
+仁和寺|右京|pq|欣賞寺院建築與季節庭園。
+二條城|中京|p|認識歷史建築與庭園，票券資訊另查。
+平安神宮|岡崎|p|欣賞朱紅建築與周邊文化景觀。
+東寺|南區|p|探索五重塔周邊與寺院歷史。
+三十三間堂|東山|p|體驗佛教藝術，遵守館內攝影規定。
+建仁寺|東山|pq|在庭園與寺院空間安排安靜停留。
+東福寺|東山|pq|依季節欣賞橋廊與庭園景色。
+北野天滿宮|上京|p|參拜神社並探索周邊歷史街區。
+上七軒街區|上京|pq|欣賞傳統街景並尊重居民生活。
+`,
+    foods: `
+祇園おかる|東山|f|安排烏龍麵與日式家常料理。
+本家尾張屋|御所|f|品嚐京都老字號蕎麥麵。
+京都拉麵小路|京都站|f|比較不同拉麵風味與店家。
+錦市場小吃巡遊|四條|fp|少量多樣品嚐市場料理，避免邊走邊吃。
+おめん 銀閣寺本店|左京|f|在銀閣寺周邊安排烏龍麵午餐。
+山元麵藏|岡崎|f|體驗手打烏龍麵，先確認訂位方式。
+ひさご|東山|f|在東山散步途中安排日式飯食。
+出町柳商店街午餐巡遊|出町柳|fq|挑選當天營業的小型餐館。
+`,
+    cafes: `
+% ARABICA 京都嵐山|嵐山|fp|安排咖啡休息並預留候位時間。
+イノダコーヒ 本店|四條|f|體驗京都經典喫茶文化。
+茶寮都路里 祇園本店|東山|fp|以抹茶甜點為散步安排小休。
+出町柳咖啡小店散步|出町柳|fq|探索住宅街與河岸附近的咖啡館。
+スマート珈琲店|中京|fp|享受經典喫茶店與甜點時光。
+六曜社珈琲店|中京|f|安排復古咖啡與街區散步。
+一保堂茶舖 京都本店|御所|fs|探索日本茶與茶葉選購。
+嵯峨野甜點茶歇|嵐山|fq|在主街之外挑選茶館與季節甜點。
+`
+  },
+  "奈良": {
+    currency: "JPY",
+    transport: "奈良交通巴士／近鐵或步行",
+    spots: `
+奈良公園|公園|p|觀察鹿群並保持適當距離。
+東大寺大佛殿|公園|p|欣賞大型木造寺院與古都文化。
+春日大社|春日|pq|沿參道欣賞石燈籠與森林神社。
+若草山山麓|公園|p|欣賞草坡風景，登山開放資訊另查。
+興福寺周邊|公園|p|以寺院建築認識古都歷史。
+奈良町老街|奈良町|ps|探索町屋、工藝小店與生活文化。
+猿澤池|奈良町|pq|繞池慢步並欣賞古都街景。
+依水園|公園|pq|欣賞日式庭園層次，確認休園日。
+吉城園|公園|q|觀察苔地與季節植物。
+浮見堂|公園|pq|在湖畔木造亭閣短暫停留。
+今井町古街|橿原|pq|探索歷史街區，需額外安排交通。
+平城宮跡歷史公園|平城|pq|在開闊遺址認識古代都城。
+奈良國立博物館|公園|p|探索佛教藝術與歷史展覽。
+東大寺二月堂|公園|p|沿坡道前往堂前，欣賞奈良市景。
+東大寺三月堂周邊|公園|q|探索寺院周邊步道與古建築。
+手向山八幡宮|公園|pq|在樹林與神社間放慢腳步。
+春日大社萬葉植物園|春日|pq|依季節觀察植物，確認開園資訊。
+奈良町格子之家|奈良町|p|認識傳統町屋與在地生活。
+元興寺|奈良町|pq|探索老街內的歷史寺院與庭院。
+奈良町資料館|奈良町|p|認識町屋街區的生活文化。
+名勝大乘院庭園|奈良町|pq|在池泉庭園安排短暫休息。
+法華寺|平城|q|探索寺院歷史與安靜街區。
+唐招提寺|西之京|pq|欣賞古代寺院建築，預留交通時間。
+藥師寺|西之京|p|認識寺院歷史與建築，參觀票價另查。
+`,
+    foods: `
+志津香釜飯|公園|f|品嚐釜飯並預留候位時間。
+柿葉壽司小店巡禮|奈良町|f|挑選奈良特色壽司與在地點心。
+麵鬪庵|奈良町|fp|嘗試特色烏龍麵料理。
+奈良町家常定食|奈良町|fq|沿老街挑選家常定食店。
+江戶川 ならまち店|奈良町|f|安排鰻魚與日式料理。
+平宗 奈良店|奈良町|f|體驗柿葉壽司與地方餐食。
+春日荷茶屋|春日|f|在參道周邊品嚐茶粥與季節料理。
+近鐵奈良站晚餐巡遊|近鐵周邊|f|依回程車次選擇方便的餐館。
+`,
+    cafes: `
+中谷堂艾草麻糬|奈良町|fp|品嚐艾草麻糬，表演時間並非固定。
+くるみの木|近鐵周邊|fp|安排咖啡、甜點與生活選物。
+奈良町町屋茶館|奈良町|fq|在町屋茶館品嚐茶飲與季節甜點。
+春日參道茶歇|春日|fq|參拜後挑選茶飲與輕食。
+ROKUMEI COFFEE 奈良店|近鐵周邊|fp|安排精品咖啡與烘焙點心。
+喫茶去 庵|奈良町|fq|探索奈良町茶飲空間。
+奈良町和菓子巡遊|奈良町|fs|挑選季節和菓子與伴手禮。
+西之京茶館休息|西之京|fq|參觀寺院後挑選茶館休息。
+`
+  },
+  "東京": {
+    currency: "JPY",
+    transport: "東京 Metro／都營地下鐵／JR 或步行",
+    spots: `
+淺草寺與仲見世|淺草|ps|從雷門走進參道，探索伴手禮與老街。
+隅田公園|淺草|pq|沿河岸欣賞晴空塔方向的景色。
+東京晴空塔周邊|押上|ps|探索高塔周邊商場，登塔另購票。
+澀谷十字路口|澀谷|ps|感受繁忙路口與年輕流行文化。
+明治神宮|原宿|q|在森林參道感受都市裡的寧靜。
+表參道與青山|原宿|ps|探索設計建築與品牌小店。
+新宿御苑|新宿|pq|欣賞不同庭園风格，確認開園日。
+谷中銀座|谷根千|fq|探索老街小店與下町生活。
+根津神社|谷根千|pq|欣賞朱紅鳥居與安靜庭院。
+吉祥寺與井之頭公園|吉祥寺|sq|結合綠地、雜貨與街區探索。
+下北澤古著街|下北澤|ps|穿梭古著店、唱片店與特色小店。
+清澄庭園|清澄白河|pq|欣賞池泉庭園與石景。
+上野公園|上野|pq|串聯林蔭步道與文化設施。
+東京國立博物館|上野|p|探索日本與亞洲藝術。
+阿美橫町|上野|sf|探索熱鬧商店街與生活用品。
+秋葉原電器街|秋葉原|ps|依興趣探索電子產品與動漫店。
+東京站丸之內站舍|丸之內|p|欣賞紅磚車站與周邊建築。
+皇居東御苑|丸之內|pq|在開放時段探索庭園與歷史遺構。
+銀座建築與選物街區|銀座|ps|探索百貨、建築與設計商店。
+濱離宮恩賜庭園|汐留|pq|欣賞池泉庭園與都市天際線。
+豐洲水岸步道|豐洲|pq|在水岸開放空間安排輕鬆散步。
+代官山街區|代官山|ps|探索書店與生活風格小店。
+中目黑河岸|中目黑|pq|沿河探索小店，花季人潮較多。
+神樂坂小巷|神樂坂|fp|探索石板巷弄與街區文化。
+`,
+    foods: `
+築地場外市場|築地|fp|比較海鮮飯、玉子燒與市場小吃。
+AFURI 原宿|原宿|f|安排清爽風味拉麵午餐。
+淺草今半|淺草|f|安排日式牛肉料理，預算與訂位另查。
+新宿思出橫丁|新宿|fp|體驗小巷餐館與居酒屋氛圍。
+神田まつや|神田|f|品嚐傳統蕎麥麵與老店風味。
+銀座篝 本店|銀座|f|品嚐特色拉麵，預留候位時間。
+日本橋海鮮午餐巡遊|日本橋|f|比較海鮮飯與日式午餐菜單。
+神樂坂日式定食巡遊|神樂坂|fq|在小巷中挑選當天營業的餐館。
+`,
+    cafes: `
+Blue Bottle 清澄白河|清澄白河|fp|在咖啡街區安排手沖與甜點。
+Fuglen Tokyo|澀谷|fp|感受復古設計與咖啡風味。
+銀座喫茶散步|銀座|fp|探索經典喫茶店與日式甜點。
+谷根千獨立咖啡小店|谷根千|fq|沿住宅街尋找安靜咖啡角落。
+猿田彥珈琲 惠比壽本店|惠比壽|f|在街區散步途中安排咖啡。
+茶亭羽當|澀谷|fp|體驗經典喫茶店與手沖咖啡。
+神保町喫茶店巡遊|神保町|fq|結合舊書街與傳統喫茶文化。
+代官山烘焙與甜點散步|代官山|fp|挑選烘焙店與季節甜點。
+`
+  },
+  "台北": {
+    currency: "TWD",
+    transport: "台北捷運／公車或步行",
+    spots: `
+台北 101 與信義街區|信義|ps|探索城市地標、百貨與步行街景。
+象山步道|信義|p|登階欣賞市景，依體力與天候調整。
+大稻埕迪化街|大同|ps|探索老屋、南北貨與文創選物。
+大稻埕碼頭|大同|pq|沿河岸散步並欣賞傍晚光線。
+龍山寺|萬華|p|認識在地信仰與寺廟建築。
+剝皮寮歷史街區|萬華|p|欣賞紅磚街廓與城市歷史展覽。
+西門町|萬華|sf|探索流行街區、特色商店與小吃。
+華山 1914 文化創意產業園區|中正|ps|探索老廠房、展覽與設計品牌。
+松山文創園區|信義|ps|安排展覽與設計選物，活動票券另查。
+赤峰街|中山|ps|在巷弄尋找選物、甜點與老屋。
+寶藏巖國際藝術村|公館|pq|沿聚落階梯探索藝術空間。
+大安森林公園|大安|q|在林蔭步道與綠地休息。
+中正紀念堂園區|中正|p|欣賞建築、廣場與周邊庭園。
+國立臺灣博物館本館|中正|p|探索自然與文化展示。
+臺北植物園|中正|pq|觀察季節植物與林蔭景色。
+臺北市立美術館|中山|p|探索當期藝術展覽與建築空間。
+圓山花博公園|中山|pq|在開放綠地休息並探索街區。
+臺北孔廟|大同|pq|欣賞傳統建築與院落。
+大龍峒保安宮|大同|p|觀察寺廟工藝與在地文化。
+四四南村|信義|p|探索眷村文化空間與 101 視角。
+富錦街|松山|sq|在林蔭街道探索生活選物店。
+北投圖書館周邊|北投|pq|欣賞綠建築外觀與公園街景。
+北投溫泉博物館|北投|p|認識溫泉文化，確認休館資訊。
+地熱谷|北投|p|欣賞溫泉地景並保持安全距離。
+`,
+    foods: `
+永康街美食散步|大安|fp|按喜好挑選牛肉麵、小吃與冰品。
+寧夏夜市|大同|f|少量多樣品嚐台灣夜市小吃。
+阜杭豆漿|中正|f|體驗台式早餐，預留排隊時間。
+金峰魯肉飯|中正|f|安排滷肉飯與傳統小菜。
+雙連市場早餐巡遊|大同|f|挑選台式早餐與市場熟食。
+南門市場餐食巡遊|中正|fs|探索傳統熟食與地方風味。
+饒河街觀光夜市|松山|fp|安排夜市晚餐與街景散步。
+北投市場小吃巡遊|北投|f|在溫泉街區安排在地小吃。
+`,
+    cafes: `
+興波咖啡 Simple Kaffa|中正|fp|品嚐精品咖啡與甜點。
+Fika Fika Cafe|中山|fp|感受明亮空間與北歐風格咖啡。
+大稻埕老屋茶館|大同|fq|體驗台灣茶與老街文化。
+公館巷弄咖啡|公館|fq|探索住宅巷弄裡的獨立咖啡館。
+南街得意|大同|fp|在迪化街茶館享受老屋氛圍。
+森高砂咖啡|大同|f|探索台灣咖啡風味。
+富錦街咖啡散步|松山|fq|依座位與喜好挑選咖啡館。
+北投茶飲與甜點休息|北投|fq|在公園周邊挑選茶飲與甜點店。
+`
+  },
+  "首爾": {
+    currency: "KRW",
+    transport: "首爾地鐵／市區巴士或步行",
+    spots: `
+景福宮|鐘路|p|探索宮殿建築與歷史，確認休宮日。
+北村韓屋村|鐘路|p|欣賞韓屋街景，遵守參觀時段並保持安靜。
+益善洞韓屋街|鐘路|pf|探索韓屋巷弄與特色小店。
+仁寺洞|鐘路|ps|探索傳統工藝、茶館與文化選物。
+聖水洞|聖水|ps|探索品牌快閃與工業街區設計。
+首爾林|聖水|pq|在樹蔭與步道安排休息。
+弘大與延南洞|弘大|sf|串聯街頭文化、選物與小店。
+京義線林蔭道|弘大|pq|沿線性公園探索周邊街區。
+明洞|明洞|sf|比較美妝、服飾與街頭餐點。
+南山公園|南山|p|依體力選擇步行路線並欣賞市景。
+東大門設計廣場 DDP|東大門|ps|欣賞流線建築與設計展覽。
+汝矣島漢江公園|汝矣島|pq|在河岸安排散步與戶外休息。
+昌德宮|鐘路|p|探索宮殿，後苑參觀須另查預約資訊。
+昌慶宮|鐘路|pq|欣賞宮苑步道與季節景色。
+德壽宮|中區|p|認識宮殿與近代建築文化。
+清溪川|鐘路|pq|沿都市水道散步，雨天留意開放情況。
+西村街區|鐘路|ps|探索傳統街屋與設計小店。
+三清洞|鐘路|ps|安排藝廊、街景與特色商店。
+國立中央博物館|龍山|pq|探索歷史與藝術展示。
+梨泰院與漢南洞|龍山|sf|探索多元文化與生活風格街區。
+南大門市場|中區|sf|比較生活用品、服飾與市場料理。
+望遠市場|麻浦|fs|探索社區市場與日常生活文化。
+仙遊島公園|永登浦|pq|欣賞河中公園的水景與綠地。
+石村湖|松坡|pq|沿湖散步，花季人潮可能較多。
+`,
+    foods: `
+廣藏市場|鐘路|fp|探索煎餅、飯捲與市場料理。
+土俗村蔘雞湯|鐘路|f|安排韓式蔘雞湯並預留候位時間。
+明洞餃子|明洞|f|品嚐刀削麵與餃子。
+弘大韓式烤肉街區|弘大|f|比較菜單、份量與最低點餐限制。
+通仁市場便當體驗|鐘路|fp|依市場當日服務方式挑選小份餐食。
+南大門市場刀削麵巷|中區|f|探索市場麵食與傳統餐點。
+望遠市場小吃巡遊|麻浦|f|少量多樣品嚐社區市場小吃。
+聖水洞韓式午餐巡遊|聖水|f|依預算與候位情況挑選餐館。
+`,
+    cafes: `
+Cafe Onion 安國|鐘路|fp|在韓屋風格空間品嚐烘焙點心。
+大林倉庫|聖水|fp|體驗倉庫改造空間與咖啡文化。
+延南洞獨立咖啡小店|弘大|fq|沿巷弄挑選独立咖啡館。
+益善洞韓屋茶歇|鐘路|fp|安排茶飲與韓式甜點休息。
+TERAROSA 光化門|鐘路|f|在市中心安排咖啡與烘焙點心。
+Anthracite 合井|麻浦|fp|探索工業風咖啡空間。
+西村韓屋茶館巡遊|鐘路|fq|挑選茶館與韓式甜點。
+漢南洞甜點散步|龍山|fp|依喜好挑選烘焙與甜點小店。
+`
+  }
+};
+
+const PREF_CODES = {
+  p: "打卡", f: "美食", s: "購物", q: "避開人潮"
+};
+
+function parseRows(city, text, type, duration) {
+  return text.trim().split("\n").filter(Boolean).map((line, index) => {
+    const [title, area, codes, description] = line.split("|");
+    return {
+      key: `${city}-${type}-${index}`,
+      title,
+      area,
+      prefs: [...codes].map(code => PREF_CODES[code]).filter(Boolean),
+      description,
+      type,
+      duration,
+      template: false,
+      tags: [
+        city + "旅行",
+        area + "散步",
+        type === "景點" ? "旅行靈感" : "美食筆記"
+      ]
+    };
+  });
+}
+
+const CITY_POOL = Object.fromEntries(
+  Object.entries(RAW).map(([city, data]) => {
+    const pool = {
+      currency: data.currency,
+      transport: data.transport,
+      spots: parseRows(city, data.spots, "景點", 90),
+      foods: parseRows(city, data.foods, "餐飲", 60),
+      cafes: parseRows(city, data.cafes, "咖啡", 50)
+    };
+    const all = [...pool.spots, ...pool.foods, ...pool.cafes];
+    if (all.length !== 40 || new Set(all.map(it => it.title)).size !== 40) {
+      throw new Error(`${city}資料池必須包含 40 筆不同推薦。`);
+    }
+    return [city, pool];
+  })
+);
+
+const ALIASES = {
+  osaka: "大阪", "大阪市": "大阪",
+  kyoto: "京都", "京都市": "京都",
+  nara: "奈良", "奈良市": "奈良",
+  tokyo: "東京", "東京都": "東京",
+  taipei: "台北", "臺北": "台北", "臺北市": "台北", "台北市": "台北",
+  seoul: "首爾", "首尔": "首爾"
+};
+
+const CURRENCIES = ["HKD", "JPY", "TWD", "KRW", "USD", "EUR"];
+const CATEGORIES = ["餐飲", "交通", "購物", "住宿", "門票"];
+const COLORS = ["#e7a4c1", "#a6cee9", "#c5b4e0", "#edc0a9", "#b6d7cf"];
+const STORAGE_KEY = "pinktrip-complete-v2";
+const $ = id => document.getElementById(id);
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[char]));
+
+const uid = () => window.crypto?.randomUUID
+  ? crypto.randomUUID()
+  : "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+
+function createDefaultState() {
+  return {
+    version: 2,
+    trip: null,
+    expenses: [],
+    activeDay: 0,
+    locked: false,
+    edited: false,
+    base: "HKD",
+    budget: 6000,
+    rates: {
+      HKD: 1, JPY: .052, TWD: .24, KRW: .0056, USD: 7.8, EUR: 8.2
+    },
+    history: [],
+    search: {
+      destination: "大阪、京都、奈良",
+      days: 3,
+      prefs: ["美食", "打卡"]
+    }
+  };
+}
+
+/* ==========================================================
+   2. 資料驗證、自動保存、備份
+   ========================================================== */
+
+function validateState(value) {
+  if (!value || value.version !== 2) throw new Error("備份版本不符。");
+
+  if (!Array.isArray(value.expenses) ||
+      !Array.isArray(value.history) ||
+      value.history.some(s => typeof s !== "string") ||
+      !CURRENCIES.includes(value.base) ||
+      !Number.isFinite(value.budget) ||
+      value.budget < 0 || value.budget > 1000000000 ||
+      typeof value.locked !== "boolean" ||
+      typeof value.edited !== "boolean") {
+    throw new Error("設定或開支資料格式不正確。");
+  }
+
+  if (!value.search ||
+      typeof value.search.destination !== "string" ||
+      !Number.isInteger(value.search.days) ||
+      value.search.days < 1 || value.search.days > 14 ||
+      !Array.isArray(value.search.prefs) ||
+      value.search.prefs.some(p => !Object.values(PREF_CODES).includes(p))) {
+    throw new Error("搜尋設定不正確。");
+  }
+
+  for (const currency of CURRENCIES) {
+    const rate = value.rates?.[currency];
+    if (!Number.isFinite(rate) || rate <= 0 || rate > 1000000) {
+      throw new Error("匯率格式不正確。");
+    }
+  }
+  value.rates.HKD = 1;
+
+  const itemIds = new Set();
+
+  if (value.trip !== null) {
+    if (!value.trip ||
+        !Array.isArray(value.trip.days) ||
+        value.trip.days.length < 1 || value.trip.days.length > 14 ||
+        !Array.isArray(value.trip.cities) ||
+        value.trip.cities.some(city => typeof city !== "string") ||
+        !Array.isArray(value.trip.preferences) ||
+        !Number.isFinite(value.trip.generatedAt)) {
+      throw new Error("行程格式不正確。");
+    }
+
+    for (const day of value.trip.days) {
+      if (typeof day.city !== "string" || !Array.isArray(day.items)) {
+        throw new Error("每日行程格式不正確。");
+      }
+
+      for (const item of day.items) {
+        if (!item ||
+            typeof item.id !== "string" || itemIds.has(item.id) ||
+            typeof item.key !== "string" ||
+            typeof item.title !== "string" ||
+            typeof item.city !== "string" ||
+            typeof item.area !== "string" ||
+            typeof item.description !== "string" ||
+            typeof item.transport !== "string" ||
+            typeof item.notes !== "string" ||
+            !["景點", "餐飲", "咖啡", "自訂"].includes(item.type) ||
+            !/^\d{2}:\d{2}$/.test(item.time) ||
+            !Number.isFinite(item.duration) ||
+            item.duration < 5 || item.duration > 720 ||
+            !Array.isArray(item.tags) ||
+            item.tags.some(t => typeof t !== "string") ||
+            !Array.isArray(item.prefs)) {
+          throw new Error("景點資料格式不正確。");
+        }
+        itemIds.add(item.id);
+      }
+    }
+  }
+
+  const expenseIds = new Set();
+
+  for (const expense of value.expenses) {
+    if (!expense ||
+        typeof expense.id !== "string" || expenseIds.has(expense.id) ||
+        typeof expense.name !== "string" ||
+        !CATEGORIES.includes(expense.category) ||
+        !CURRENCIES.includes(expense.currency) ||
+        !Number.isFinite(expense.amount) ||
+        expense.amount <= 0 || expense.amount > 1000000000 ||
+        !Number.isInteger(expense.day) || expense.day < -1 ||
+        !Number.isFinite(expense.createdAt) ||
+        !(expense.itemId === null || typeof expense.itemId === "string") ||
+        typeof expense.itemSnapshot !== "string") {
+      throw new Error("開支格式不正確。");
+    }
+    expenseIds.add(expense.id);
+
+    if (!value.trip || expense.day >= value.trip.days.length) {
+      expense.day = -1;
+    }
+
+    if (expense.itemId && !itemIds.has(expense.itemId)) {
+      expense.itemId = null;
+    }
+  }
+
+  // 關聯行程的開支歸屬日，以行程實際位置為準。
+  if (value.trip) {
+    value.trip.days.forEach((day, index) => {
+      const ids = new Set(day.items.map(item => item.id));
+      value.expenses.forEach(expense => {
+        if (ids.has(expense.itemId)) expense.day = index;
+      });
+    });
+  }
+
+  value.activeDay = value.trip
+    ? Math.max(0, Math.min(
+        Number.isInteger(value.activeDay) ? value.activeDay : 0,
+        value.trip.days.length - 1
+      ))
+    : 0;
+
+  return value;
+}
+
+let loadWarning = "";
+let storageWorking = true;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? validateState(JSON.parse(raw)) : createDefaultState();
+  } catch (error) {
+    loadWarning = "無法讀取儲存資料。已開啟空白工作區，尚未主動覆蓋舊資料。";
+    return createDefaultState();
+  }
+}
+
+let state = loadState();
+let historySet = new Set(state.history);
+let editingItemId = null;
+let editingExpenseId = null;
+let dragId = null;
+let generating = false;
+let toastTimer;
+
+function toast(message) {
+  clearTimeout(toastTimer);
+  $("toast").textContent = message;
+  $("toast").classList.remove("hidden");
+  toastTimer = setTimeout(() => $("toast").classList.add("hidden"), 5500);
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storageWorking = true;
+    $("storageStatus").textContent = "✓ 已自動儲存";
+  } catch (error) {
+    if (storageWorking) {
+      toast("瀏覽器儲存不可用或空間不足。請匯出備份，避免重新整理後遺失資料。");
+    }
+    storageWorking = false;
+    $("storageStatus").textContent = "⚠ 儲存失敗，請匯出";
+  }
+}
+
+function rememberSignature(signature) {
+  if (!historySet.has(signature)) {
+    historySet.add(signature);
+    state.history.push(signature);
+  }
+}
+
+function signatureOf(trip) {
+  return JSON.stringify(
+    trip.days.map(day => ({
+      city: day.city,
+      items: day.items.map(item => item.key)
+    }))
+  );
+}
+
+function findItem(id) {
+  if (!state.trip) return null;
+  for (let day = 0; day < state.trip.days.length; day++) {
+    const index = state.trip.days[day].items.findIndex(item => item.id === id);
+    if (index !== -1) {
+      return {
+        item: state.trip.days[day].items[index],
+        day,
+        index
+      };
+    }
+  }
+  return null;
+}
+
+/* ==========================================================
+   3. 隨機抽樣與未知城市模板
+   ========================================================== */
+
+function shuffle(input) {
+  const output = [...input];
+  for (let i = output.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [output[i], output[j]] = [output[j], output[i]];
+  }
+  return output;
+}
+
+function weightedPick(list, preferences, nearbyArea) {
+  if (!list.length) throw new Error("推薦資料已用完。");
+
+  const weights = list.map(item => {
+    let weight = 1;
+    preferences.forEach(pref => {
+      if (item.prefs.includes(pref)) weight += 2.5;
+    });
+    if (nearbyArea && nearbyArea === item.area) weight += 4;
+    if (preferences.includes("避開人潮") &&
+        !item.prefs.includes("避開人潮")) weight *= .65;
+    return weight;
+  });
+
+  let cursor = Math.random() * weights.reduce((sum, n) => sum + n, 0);
+
+  for (let i = 0; i < list.length; i++) {
+    cursor -= weights[i];
+    if (cursor <= 0) return list[i];
+  }
+  return list[list.length - 1];
+}
+
+function parseCities(text) {
+  return [...new Set(
+    text.split(/[、,，;；\n/]+/)
+      .map(city => city.trim())
+      .filter(Boolean)
+      .map(city => ALIASES[city] || ALIASES[city.toLowerCase()] || city)
+  )];
+}
+
+function cityTemplate(city) {
+  const japan = /日本|札幌|福岡|神戶|神戸|名古屋|沖繩|沖縄|橫濱|横滨|金澤|仙台|廣島/.test(city);
+  const korea = /韓國|韩国|釜山|濟州|济州|仁川|大邱/.test(city);
+  const taiwan = /台灣|臺灣|台中|臺中|台南|臺南|高雄|花蓮|宜蘭/.test(city);
+  const europe = /巴黎|羅馬|罗马|米蘭|米兰|柏林|阿姆斯特丹|巴塞隆/.test(city);
+  const london = /倫敦|伦敦/.test(city);
+
+  const atmosphere = japan ? "商店街、庭園與日式生活文化"
+    : korea ? "傳統街區、設計空間與韓式飲食文化"
+    : taiwan ? "老街、市場與在地小吃"
+    : europe || london ? "歷史街廓、廣場與咖啡文化"
+    : "在地歷史、生活街區與城市風景";
+
+  // 未能推斷當地貨幣時採使用者統計貨幣，不宣稱為當地貨幣。
+  const currency = japan ? "JPY"
+    : korea ? "KRW"
+    : taiwan ? "TWD"
+    : europe ? "EUR"
+    : state.base;
+
+  const spots = [
+    ["歷史街區", "老城", "pq"],
+    ["中央廣場", "中心", "p"],
+    ["傳統市場", "市場", "fs"],
+    ["城市綠地", "公園", "q"],
+    ["文創選物街", "文創區", "ps"],
+    ["公共文化展館", "文化區", "pq"],
+    ["住宅巷弄", "住宅區", "pq"],
+    ["特色建築巡禮", "中心", "p"],
+    ["伴手禮街", "市場", "s"],
+    ["景觀步道", "公園", "pq"],
+    ["獨立書店街", "文創區", "sq"],
+    ["傍晚街景", "老城", "p"],
+    ["地方歷史展示", "文化區", "pq"],
+    ["老城門周邊", "老城", "p"],
+    ["工藝小店", "文創區", "ps"],
+    ["城市花園", "公園", "pq"],
+    ["社區市集", "住宅區", "fs"],
+    ["公共藝術散步", "中心", "p"],
+    ["近代建築街廓", "文化區", "p"],
+    ["在地生活商店街", "市場", "sf"],
+    ["安靜庭院", "老城", "q"],
+    ["街區攝影路線", "住宅區", "pq"],
+    ["城市觀景點", "中心", "p"],
+    ["綠蔭慢步路線", "公園", "q"]
+  ];
+
+  const foods = [
+    ["傳統早餐", "市場", "f"],
+    ["在地家常午餐", "老城", "fq"],
+    ["特色市場小吃", "市場", "fp"],
+    ["街區特色晚餐", "中心", "f"],
+    ["地方風味麵食", "中心", "f"],
+    ["季節食材料理", "文化區", "f"],
+    ["社區小館", "住宅區", "fq"],
+    ["輕食午餐", "文創區", "f"]
+  ];
+
+  const cafes = [
+    ["老屋咖啡", "老城", "fp"],
+    ["獨立烘焙店", "文創區", "f"],
+    ["季節甜點", "中心", "fp"],
+    ["綠地周邊咖啡", "公園", "fq"],
+    ["地方茶飲", "文化區", "f"],
+    ["住宅區咖啡角落", "住宅區", "fq"],
+    ["手作甜點小店", "市場", "f"],
+    ["街角咖啡休息", "中心", "fq"]
+  ];
+
+  function build(rows, type, duration) {
+    return rows.map(([name, area, codes], index) => ({
+      key: `${city}-template-${type}-${index}`,
+      title: `${city}｜${name}（示意）`,
+      area,
+      prefs: [...codes].map(code => PREF_CODES[code]),
+      type,
+      duration,
+      template: true,
+      description:
+        `以${city}的${atmosphere}為靈感安排${name}。` +
+        "這是待確認的探索方向，並非已查證地點；請自行補上實際地址。",
+      tags: [city + "靈感", "待確認地點", "慢旅行"]
+    }));
+  }
+
+  return {
+    currency,
+    transport: "當地大眾運輸／步行（實際路線待確認）",
+    spots: build(spots, "景點", 90),
+    foods: build(foods, "餐飲", 60),
+    cafes: build(cafes, "咖啡", 50)
+  };
+}
+
+function cityAllocation(cities, days) {
+  return Array.from({ length: days }, (_, index) =>
+    cities[Math.min(cities.length - 1, Math.floor(index * cities.length / days))]
+  );
+}
+
+function randomTrip(cities, days, preferences) {
+  const pools = {};
+  const remaining = {};
+  const dayCities = cityAllocation(cities, days);
+  const counts = {};
+
+  dayCities.forEach(city => counts[city] = (counts[city] || 0) + 1);
+
+  for (const city of cities) {
+    const pool = CITY_POOL[city] || cityTemplate(city);
+    const maxDays = Math.min(
+      Math.floor(pool.spots.length / 3),
+      pool.foods.length,
+      pool.cafes.length
+    );
+
+    if (counts[city] > maxDays) {
+      throw new Error(
+        `${city}最多可安排 ${maxDays} 天完全不重複行程，` +
+        `本次分配 ${counts[city]} 天。請減少天數或增加其他城市。`
+      );
+    }
+
+    pools[city] = pool;
+    remaining[city] = {
+      spots: shuffle(pool.spots),
+      foods: shuffle(pool.foods),
+      cafes: shuffle(pool.cafes)
+    };
+  }
+
+  const used = new Set();
+
+  function take(city, group, area = null) {
+    const candidates = remaining[city][group].filter(item => !used.has(item.key));
+    const chosen = weightedPick(candidates, preferences, area);
+    used.add(chosen.key);
+    remaining[city][group] = candidates.filter(item => item.key !== chosen.key);
+    return chosen;
+  }
+
+  const result = dayCities.map((city, dayIndex) => {
+    const morning = take(city, "spots");
+    const meal = take(city, "foods", morning.area);
+    const afternoon = take(city, "spots", meal.area);
+    const cafe = take(city, "cafes", afternoon.area);
+    const evening = take(city, "spots", cafe.area);
+
+    const middle = Math.random() < .5
+      ? [afternoon, cafe]
+      : [cafe, afternoon];
+
+    const selected = [morning, meal, ...middle, evening];
+    const times = ["09:00", "12:00", "14:00", "16:00", "18:00"];
+
+    const items = selected.map((source, index) => {
+      const previous = selected[index - 1];
+      let transport;
+
+      if (!previous) {
+        transport = `住宿出發：${pools[city].transport}，約 20–45 分鐘（估算）`;
+        if (dayIndex > 0 && dayCities[dayIndex - 1] !== city) {
+          transport = `跨城前往${city}：請先查車次及車程，再調整當天開始時間。`;
+        }
+      } else if (source.area === previous.area) {
+        transport = "同街區步行，約 10–20 分鐘（估算）";
+      } else {
+        transport = `${pools[city].transport}，約 20–50 分鐘（估算）`;
+      }
+
+      return {
+        ...source,
+        id: uid(),
+        city,
+        prefs: [...source.prefs],
+        tags: [...source.tags],
+        time: times[index],
+        notes: "",
+        transport
+      };
+    });
+
+    return { city, items };
+  });
+
+  const keys = result.flatMap(day => day.items.map(item => item.key));
+  if (new Set(keys).size !== keys.length) {
+    throw new Error("检测到重複推薦，已取消生成。");
+  }
+
+  return {
+    cities,
+    days: result,
+    preferences,
+    generatedAt: Date.now(),
+    hasTemplate: cities.some(city => !CITY_POOL[city])
+  };
+}
+
+async function generateItinerary(cities, days, preferences) {
+  /*
+   ===== 真實 AI API 替換位置 =====
+
+   請由自己的後端／Serverless Proxy 呼叫 AI 服務，
+   不要將 API Secret 寫在前端 HTML。
+
+   const response = await fetch("/api/itinerary", {
+     method: "POST",
+     headers: { "Content-Type": "application/json" },
+     body: JSON.stringify({
+       destinations: cities,
+       days,
+       preferences,
+       avoidDuplicatePlacesWithinTrip: true,
+       previousSignatures: state.history,
+       sources: ["instagram", "xiaohongshu", "threads"]
+     })
+   });
+
+   if (!response.ok) throw new Error("AI 服務暫時不可用");
+   const result = await response.json();
+
+   // 驗證 schema、地點、地址、營業時間及交通可行性。
+   // 轉換成 randomTrip() 相同結構。
+   // 社群資訊應來自合法 API 或授權資料。
+   // 驗證整份旅程內無重複項目，且完整組合未出現在歷史。
+   */
+
+  await new Promise(resolve => setTimeout(resolve, 180));
+
+  const currentSignature = state.trip ? signatureOf(state.trip) : null;
+
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const trip = randomTrip(cities, days, preferences);
+    const signature = signatureOf(trip);
+
+    if (!historySet.has(signature) && signature !== currentSignature) {
+      return { trip, signature };
+    }
+  }
+
+  // 不輸出重複組合：找不到新組合時保留現有資料。
+  throw new Error("暫時未找到新組合，請調整目的地、天數或旅行偏好後重試。");
+}
+
+async function requestGeneration() {
+  if (generating) return;
+
+  if (state.locked) {
+    return toast("行程已鎖定，請先解除鎖定再重新生成。");
+  }
+
+  if (!$("searchForm").reportValidity()) return;
+
+  const cities = parseCities($("destination").value);
+  const days = Number($("days").value);
+  const preferences = [...document.querySelectorAll('[name="pref"]:checked')]
+    .map(input => input.value);
+
+  if (!cities.length) return toast("請輸入至少一個目的地。");
+  if (cities.length > 14 || cities.some(city => city.length > 35)) {
+    return toast("最多 14 個城市，每個城市名稱最多 35 字。");
+  }
+  if (!Number.isInteger(days) || days < 1 || days > 14) {
+    return toast("請輸入 1–14 天。");
+  }
+  if (cities.length > days) {
+    return toast("旅遊天數不能少於城市數量，才能為每座城市至少安排一天。");
+  }
+
+  // 先檢查容量，避免確認後才發現無法生成。
+  const allocation = cityAllocation(cities, days);
+  for (const city of cities) {
+    const count = allocation.filter(value => value === city).length;
+    if (count > 8) {
+      return toast(`${city}此次分配 ${count} 天，超過 8 天不重複推薦上限。請增加其他城市或減少天數。`);
+    }
+  }
+
+  if (state.trip || state.expenses.length) {
+    const message = [
+      state.edited ? "你已手動編輯過目前的行程。" : "即將替換目前的行程。",
+      "重新生成會替換景點，但所有記帳開支都會保留。",
+      "舊景點關聯將保留為文字紀錄；超出新行程天數的開支會移至「未分配」。",
+      "建議先匯出備份；若想保留目前安排，可取消並鎖定行程。",
+      "確定繼續？"
+    ].join("\n\n");
+
+    if (!confirm(message)) return;
+  }
+
+  generating = true;
+  updateLockControls();
+  $("generateBtn").textContent = "✦ 正在整理旅行靈感…";
+
+  try {
+    const { trip, signature } = await generateItinerary(cities, days, preferences);
+
+    if (state.trip) rememberSignature(signatureOf(state.trip));
+
+    state.expenses.forEach(expense => {
+      if (expense.itemId) {
+        expense.itemSnapshot =
+          findItem(expense.itemId)?.item.title ||
+          expense.itemSnapshot ||
+          "原行程";
+        expense.itemId = null;
+      }
+      if (expense.day >= days) expense.day = -1;
+    });
+
+    state.trip = trip;
+    state.activeDay = 0;
+    state.edited = false;
+    state.search = {
+      destination: cities.join("、"),
+      days,
+      prefs: preferences
+    };
+
+    rememberSignature(signature);
+    save();
+    applySearchState();
+    cancelExpenseEditing();
+    renderAll();
+
+    toast("新旅程已生成，推薦項目不重複；原有開支已保留。");
+  } catch (error) {
+    toast(`${error.message || "生成失敗。"} 現有行程及開支未清空。`);
+    console.error(error);
+  } finally {
+    generating = false;
+    $("generateBtn").textContent = "✦ 生成我的旅程";
+    updateLockControls();
+  }
+}
+
+/* ==========================================================
+   4. 顯示與統計
+   所有使用者輸入與備份內容顯示前都經 HTML escape。
+   ========================================================== */
+
+function money(amount, currency = state.base) {
+  return `${currency} ${Number(amount).toLocaleString("zh-Hant", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`;
+}
+
+function converted(expense) {
+  return expense.amount *
+    state.rates[expense.currency] /
+    state.rates[state.base];
+}
+
+function dayTotal(day) {
+  return state.expenses.filter(expense => expense.day === day)
+    .reduce((sum, expense) => sum + converted(expense), 0);
+}
+
+function dayOptions(selected, includeUnassigned = false) {
+  let html = includeUnassigned
+    ? `<option value="-1" ${Number(selected) === -1 ? "selected" : ""}>未分配／共用開支</option>`
+    : "";
+
+  if (state.trip) {
+    html += state.trip.days.map((day, index) => `
+      <option value="${index}" ${Number(selected) === index ? "selected" : ""}>
+        Day ${index + 1} · ${esc(day.city)}
+      </option>
+    `).join("");
+  }
+  return html;
+}
+
+function updateLockControls() {
+  $("lockTrip").checked = state.locked;
+  $("generateBtn").disabled = state.locked || generating;
+  $("regenerateBtn").disabled = state.locked || generating;
+}
+
+function renderTrip() {
+  updateLockControls();
+
+  if (!state.trip) {
+    $("tripBadge").textContent = "等待出發";
+    $("tripNotice").classList.add("hidden");
+    $("dragHint").classList.add("hidden");
+    $("dayTabs").innerHTML = "";
+    $("itinerary").innerHTML = `
+      <div class="empty">
+        <div class="icon">🎀</div>
+        <h3>把想去的地方，放進旅行裡。</h3>
+        <p>選擇城市、天數和偏好，開始你的第一份旅程。<br>
+        也可以先在右側記下機票或住宿開支。</p>
+        <span class="badge blue">六城市 · 240 筆推薦</span>
+      </div>`;
+    return;
+  }
+
+  const trip = state.trip;
+  state.activeDay = Math.min(state.activeDay, trip.days.length - 1);
+
+  $("tripBadge").textContent = `${trip.days.length} 天 · ${trip.cities.join(" → ")}`;
+
+  const notices = [
+    state.locked
+      ? "🔒 已鎖定，禁止隨機替換；仍可手動編輯與記帳。"
+      : state.edited
+        ? "✎ 你已編輯行程，建議鎖定保留。換一批會先詢問確認。"
+        : "✦ 已隨機組合推薦；同一旅程內無重複項目。",
+    "已保存的完整組合不會再次生成，但不同次搜尋可使用相同個別景點。",
+    trip.hasTemplate ? "部分城市使用示意模板，請補上可查證的實際地點。" : "",
+    trip.cities.length > 1 ? "跨城交通請另查車次並調整當天時間。" : "",
+    "社群標籤與車程為模擬資訊。"
+  ].filter(Boolean);
+
+  $("tripNotice").textContent = notices.join(" ");
+  $("tripNotice").classList.remove("hidden");
+  $("tripNotice").classList.toggle("warning", !!trip.hasTemplate);
+  $("dragHint").classList.remove("hidden");
+
+  $("dayTabs").innerHTML = trip.days.map((day, index) => `
+    <button id="tab-${index}" class="tab ${index === state.activeDay ? "active" : ""}"
+      role="tab" aria-selected="${index === state.activeDay}"
+      aria-controls="day-panel" data-day="${index}">
+      Day ${index + 1} · ${esc(day.city)}
+    </button>
+  `).join("");
+
+  const day = trip.days[state.activeDay];
+
+  const cards = day.items.map((item, index) => {
+    const linkedTotal = state.expenses
+      .filter(expense => expense.itemId === item.id)
+      .reduce((sum, expense) => sum + converted(expense), 0);
+
+    return `
+      <article class="panel trip-card" data-id="${esc(item.id)}">
+        <div class="time">
+          ${esc(item.time)}
+          <small>${esc(item.duration)} 分鐘</small>
+          <button class="drag-handle" type="button" draggable="true"
+            data-drag-id="${esc(item.id)}"
+            aria-label="拖曳排序 ${esc(item.title)}" title="拖曳排序">⠿</button>
+        </div>
+        <div>
+          <div class="between" style="align-items:start">
+            <div>
+              <h3 class="card-title">${esc(item.title)}</h3>
+              <small>${esc(item.city)} · ${esc(item.area)} · ${esc(item.type)}</small>
+            </div>
+            ${item.template ? '<span class="badge">示意</span>' : ""}
+          </div>
+          <p class="card-desc">${esc(item.description)}</p>
+          <div class="tags">
+            ${item.tags.map(tag => `<span class="tag">#${esc(tag)}</span>`).join("")}
+          </div>
+          <div class="transport">🚃 ${esc(item.transport || "交通方式待補充")}</div>
+          ${item.notes ? `<div class="note">✎ ${esc(item.notes)}</div>` : ""}
+          ${linkedTotal > 0
+            ? `<small style="display:block;margin-top:8px">此項目開支：${esc(money(linkedTotal))}</small>`
+            : ""}
+          <div class="card-tools">
+            <button class="btn small" data-action="edit" data-id="${esc(item.id)}">編輯</button>
+            <button class="btn small blue" data-action="expense" data-id="${esc(item.id)}">＋ 記帳</button>
+            <button class="btn small" data-action="up" data-id="${esc(item.id)}"
+              ${index === 0 ? "disabled" : ""} aria-label="向上移動">↑</button>
+            <button class="btn small" data-action="down" data-id="${esc(item.id)}"
+              ${index === day.items.length - 1 ? "disabled" : ""} aria-label="向下移動">↓</button>
+            <select data-move-id="${esc(item.id)}" aria-label="移動 ${esc(item.title)} 至其他天數">
+              <option value="">移至天數…</option>
+              ${trip.days.map((other, i) => i !== state.activeDay
+                ? `<option value="${i}">Day ${i + 1} · ${esc(other.city)}</option>`
+                : "").join("")}
+            </select>
+            <button class="btn small danger" data-action="delete" data-id="${esc(item.id)}">刪除</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+
+  $("itinerary").innerHTML = `
+    <div class="panel day-summary between">
+      <div>
+        <strong>Day ${state.activeDay + 1} · ${esc(day.city)}</strong>
+        <small>${day.items.length} 個安排 · 當日開支
+          <span id="activeDayTotal">${esc(money(dayTotal(state.activeDay)))}</span>
+        </small>
+      </div>
+      <button class="btn small" id="addItemBtn">＋ 自訂景點</button>
+    </div>
+    <div id="day-panel" role="tabpanel" aria-labelledby="tab-${state.activeDay}">
+      <div class="timeline" id="timeline">
+        ${cards || '<div class="empty">今天留白也很好。新增景點，或從其他天移過來吧。</div>'}
+      </div>
+    </div>`;
+}
+
+function renderExpenseItemOptions(preferredId = "") {
+  const day = Number($("expenseDay").value);
+  const items = state.trip && day >= 0
+    ? state.trip.days[day]?.items || []
+    : [];
+
+  $("expenseItem").innerHTML = `
+    <option value="">不關聯行程</option>
+    ${items.map(item => `
+      <option value="${esc(item.id)}" ${item.id === preferredId ? "selected" : ""}>
+        ${esc(item.title)}
+      </option>
+    `).join("")}`;
+}
+
+function renderExpenseSelectors(preferredDay, preferredId) {
+  const oldDay = preferredDay ?? Number($("expenseDay").value || -1);
+  const oldId = preferredId ?? $("expenseItem").value;
+
+  const day = state.trip && oldDay >= 0 && oldDay < state.trip.days.length
+    ? oldDay
+    : -1;
+
+  $("expenseDay").innerHTML = dayOptions(day, true);
+  renderExpenseItemOptions(oldId);
+}
+
+function renderRates() {
+  $("ratesFields").innerHTML = CURRENCIES.filter(currency => currency !== "HKD")
+    .map(currency => `
+      <label>1 ${currency} → HKD
+        <input type="number" min="0.000001" max="1000000" step="any" required
+          data-rate="${currency}" value="${state.rates[currency]}">
+      </label>
+    `).join("");
+}
+
+function renderStats() {
+  const total = state.expenses.reduce((sum, expense) => sum + converted(expense), 0);
+  $("totalAmount").textContent = money(total);
+
+  const ratio = state.budget > 0 ? total / state.budget : 0;
+  $("budgetFill").style.width = `${Math.min(100, ratio * 100)}%`;
+  $("budgetFill").style.background = ratio > 1
+    ? "#d67a91"
+    : "linear-gradient(90deg, #e6a0be, #a9cee9)";
+
+  $("budgetRemaining").textContent = state.budget > 0
+    ? `${ratio > 1 ? "已超出預算" : "預算餘額"} ${money(Math.abs(state.budget - total))} · 已使用 ${(ratio * 100).toFixed(1)}%`
+    : "尚未設定預算，花費仍正常累計。";
+
+  $("categoryStats").innerHTML = CATEGORIES.map((category, index) => {
+    const sum = state.expenses.filter(expense => expense.category === category)
+      .reduce((acc, expense) => acc + converted(expense), 0);
+
+    const percentage = total > 0 ? sum / total * 100 : 0;
+
+    return `
+      <div class="category-row">
+        <div class="category-label">
+          <span>${category} <small>${percentage.toFixed(0)}%</small></span>
+          <span>${esc(money(sum))}</span>
+        </div>
+        <div class="category-bar">
+          <div style="width:${percentage}%;background:${COLORS[index]}"></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  const daily = state.trip
+    ? state.trip.days.map((day, index) => `
+        <tr>
+          <td>Day ${index + 1} · ${esc(day.city)}</td>
+          <td>${esc(money(dayTotal(index)))}</td>
+        </tr>
+      `).join("")
+    : "";
+
+  $("dailyStats").innerHTML = daily + `
+    <tr><td>未分配／共用</td><td>${esc(money(dayTotal(-1)))}</td></tr>`;
+
+  if ($("activeDayTotal")) {
+    $("activeDayTotal").textContent = money(dayTotal(state.activeDay));
+  }
+
+  $("expenseCount").textContent = `${state.expenses.length} 筆`;
+  const expenses = [...state.expenses].sort((a, b) => b.createdAt - a.createdAt);
+
+  $("expenseList").innerHTML = expenses.length
+    ? expenses.map(expense => {
+        const linked = expense.itemId ? findItem(expense.itemId) : null;
+        const source = linked
+          ? ` · ${linked.item.title}`
+          : expense.itemSnapshot
+            ? ` · 原行程：${expense.itemSnapshot}`
+            : "";
+
+        return `
+          <div class="expense-row">
+            <div class="expense-line">
+              <div>
+                <div class="expense-name">${esc(expense.name)}</div>
+                <small>
+                  ${esc(expense.category)} ·
+                  ${expense.day === -1 ? "未分配" : "Day " + (expense.day + 1)}
+                  ${esc(source)}
+                </small>
+              </div>
+              <div class="expense-amount">${esc(money(expense.amount, expense.currency))}</div>
+            </div>
+            ${expense.currency !== state.base
+              ? `<small>約 ${esc(money(converted(expense)))}</small>`
+              : ""}
+            <div class="row">
+              <button class="btn small" data-expense-edit="${esc(expense.id)}">編輯</button>
+              <button class="btn small danger" data-expense-delete="${esc(expense.id)}">刪除</button>
+            </div>
+          </div>`;
+      }).join("")
+    : '<p class="muted" style="font-size:.84rem">還沒有開支，記下第一筆吧。</p>';
+}
+
+function renderAll() {
+  $("baseCurrency").value = state.base;
+  $("budgetInput").value = state.budget;
+  renderTrip();
+  renderExpenseSelectors();
+  renderRates();
+  renderStats();
+}
+
+function applySearchState() {
+  $("destination").value = state.search.destination;
+  $("days").value = state.search.days;
+  document.querySelectorAll('[name="pref"]').forEach(input => {
+    input.checked = state.search.prefs.includes(input.value);
+  });
+}
+
+/* ==========================================================
+   5. 行程編輯、排序、跨天移動
+   ========================================================== */
+
+function finishItineraryMutation() {
+  state.edited = true;
+  rememberSignature(signatureOf(state.trip));
+  save();
+  renderTrip();
+  renderExpenseSelectors();
+  renderStats();
+}
+
+function invalidateTransport(day) {
+  state.trip.days[day].items.forEach(item => {
+    item.transport = "行程順序已調整：請重新確認前一站至此的交通方式及車程。";
+  });
+}
+
+function moveItem(id, targetDay, beforeId = null) {
+  const found = findItem(id);
+  if (!found || !state.trip.days[targetDay] || beforeId === id) return;
+
+  const sourceDay = found.day;
+  const [item] = state.trip.days[sourceDay].items.splice(found.index, 1);
+  const targetItems = state.trip.days[targetDay].items;
+  const beforeIndex = beforeId
+    ? targetItems.findIndex(candidate => candidate.id === beforeId)
+    : -1;
+
+  targetItems.splice(beforeIndex >= 0 ? beforeIndex : targetItems.length, 0, item);
+
+  state.expenses.forEach(expense => {
+    if (expense.itemId === id) expense.day = targetDay;
+  });
+
+  invalidateTransport(sourceDay);
+  if (sourceDay !== targetDay) invalidateTransport(targetDay);
+
+  state.activeDay = targetDay;
+  finishItineraryMutation();
+
+  toast("已移動行程，關聯開支同步移動。時間維持原設定，請視需要調整。");
+}
+
+function reorderItem(id, direction) {
+  const found = findItem(id);
+  if (!found) return;
+
+  const items = state.trip.days[found.day].items;
+  const targetIndex = found.index + direction;
+
+  if (targetIndex < 0 || targetIndex >= items.length) return;
+
+  [items[found.index], items[targetIndex]] =
+    [items[targetIndex], items[found.index]];
+
+  invalidateTransport(found.day);
+  finishItineraryMutation();
+}
+
+function deleteItem(id) {
+  const found = findItem(id);
+  if (!found) return;
+
+  const linkedCount = state.expenses.filter(expense => expense.itemId === id).length;
+  const message = `刪除「${found.item.title}」？\n\n` +
+    (linkedCount
+      ? `關聯的 ${linkedCount} 筆開支會完整保留為當日獨立开支。`
+      : "其他行程與開支不受影響。");
+
+  if (!confirm(message)) return;
+
+  state.expenses.forEach(expense => {
+    if (expense.itemId === id) {
+      expense.itemId = null;
+      expense.itemSnapshot = found.item.title;
+    }
+  });
+
+  state.trip.days[found.day].items.splice(found.index, 1);
+  invalidateTransport(found.day);
+  finishItineraryMutation();
+  toast("已刪除行程項目，原有開支已保留。");
+}
+
+function openItemEditor(id = null) {
+  if (!state.trip) return;
+
+  const found = id ? findItem(id) : null;
+  editingItemId = found ? id : null;
+  const item = found?.item;
+
+  $("itemDialogTitle").textContent = item ? "✎ 編輯行程" : "＋ 新增自訂景點";
+  $("itemTitle").value = item?.title || "";
+  $("itemTime").value = item?.time || "10:00";
+  $("itemDuration").value = item?.duration || 60;
+  $("itemDay").innerHTML = dayOptions(found?.day ?? state.activeDay);
+  $("itemType").value = item?.type || "自訂";
+  $("itemDescription").value = item?.description || "";
+  $("itemTransport").value = item?.transport || "";
+  $("itemNotes").value = item?.notes || "";
+
+  $("itemDialog").showModal();
+}
+
+/* ==========================================================
+   6. 記帳操作
+   ========================================================== */
+
+function cancelExpenseEditing() {
+  editingExpenseId = null;
+  $("expenseForm").reset();
+  $("expenseFormTitle").textContent = "＋ 記下一筆花費";
+  $("saveExpenseBtn").textContent = "儲存開支";
+  $("cancelExpenseEdit").classList.add("hidden");
+  renderExpenseSelectors(state.trip ? state.activeDay : -1, "");
+  $("expenseCurrency").value = state.base;
+}
+
+function startItemExpense(id) {
+  const found = findItem(id);
+  if (!found) return;
+
+  cancelExpenseEditing();
+  renderExpenseSelectors(found.day, id);
+  $("expenseName").value = found.item.title;
+  $("expenseCategory").value =
+    ["餐飲", "咖啡"].includes(found.item.type) ? "餐飲" : "門票";
+
+  $("expenseCurrency").value =
+    (CITY_POOL[found.item.city] || cityTemplate(found.item.city)).currency;
+
+  $("expensePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("expenseAmount").focus({ preventScroll: true });
+}
+
+function startExpenseEditing(id) {
+  const expense = state.expenses.find(candidate => candidate.id === id);
+  if (!expense) return;
+
+  editingExpenseId = id;
+  $("expenseFormTitle").textContent = "✎ 修改開支";
+  $("saveExpenseBtn").textContent = "更新開支";
+  $("cancelExpenseEdit").classList.remove("hidden");
+  $("expenseName").value = expense.name;
+  $("expenseCategory").value = expense.category;
+  $("expenseAmount").value = expense.amount;
+  $("expenseCurrency").value = expense.currency;
+  renderExpenseSelectors(expense.day, expense.itemId || "");
+
+  $("expensePanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("expenseName").focus({ preventScroll: true });
+}
+
+/* ==========================================================
+   7. 事件綁定
+   ========================================================== */
+
+$("searchForm").addEventListener("submit", event => {
+  event.preventDefault();
+  requestGeneration();
+});
+
+$("regenerateBtn").addEventListener("click", requestGeneration);
+
+$("searchForm").addEventListener("change", () => {
+  const days = Number($("days").value);
+  state.search = {
+    destination: $("destination").value,
+    days: Number.isInteger(days) && days >= 1 && days <= 14 ? days : 3,
+    prefs: [...document.querySelectorAll('[name="pref"]:checked')]
+      .map(input => input.value)
+  };
+  save();
+});
+
+$("lockTrip").addEventListener("change", event => {
+  state.locked = event.target.checked;
+  save();
+  renderTrip();
+  toast(state.locked
+    ? "已鎖定行程；仍可手動編輯與記帳。"
+    : "已解除鎖定，重新生成仍會先確認。");
+});
+
+$("dayTabs").addEventListener("click", event => {
+  const tab = event.target.closest("[data-day]");
+  if (!tab) return;
+  state.activeDay = Number(tab.dataset.day);
+  save();
+  renderTrip();
+});
+
+$("dayTabs").addEventListener("keydown", event => {
+  if (!state.trip ||
+      !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+
+  event.preventDefault();
+  const count = state.trip.days.length;
+
+  if (event.key === "Home") state.activeDay = 0;
+  else if (event.key === "End") state.activeDay = count - 1;
+  else {
+    state.activeDay =
+      (state.activeDay + (event.key === "ArrowRight" ? 1 : -1) + count) % count;
+  }
+
+  save();
+  renderTrip();
+  $("tab-" + state.activeDay)?.focus();
+});
+
+$("itinerary").addEventListener("click", event => {
+  if (event.target.closest("#addItemBtn")) return openItemEditor();
+
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  const { action, id } = button.dataset;
+  if (action === "edit") openItemEditor(id);
+  if (action === "expense") startItemExpense(id);
+  if (action === "delete") deleteItem(id);
+  if (action === "up") reorderItem(id, -1);
+  if (action === "down") reorderItem(id, 1);
+});
+
+$("itinerary").addEventListener("change", event => {
+  const select = event.target.closest("[data-move-id]");
+  if (!select || select.value === "") return;
+  moveItem(select.dataset.moveId, Number(select.value));
+});
+
+function clearDragStyles() {
+  document.querySelectorAll(".dragging,.drag-over,.dropzone").forEach(element => {
+    element.classList.remove("dragging", "drag-over", "dropzone");
+  });
+}
+
+$("itinerary").addEventListener("dragstart", event => {
+  const handle = event.target.closest("[data-drag-id]");
+  if (!handle) return;
+
+  dragId = handle.dataset.dragId;
+  event.dataTransfer.setData("text/plain", dragId);
+  event.dataTransfer.effectAllowed = "move";
+  handle.closest(".trip-card").classList.add("dragging");
+});
+
+$("itinerary").addEventListener("dragover", event => {
+  if (!dragId || !event.target.closest("#timeline")) return;
+
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+
+  document.querySelectorAll(".drag-over,.dropzone").forEach(element => {
+    element.classList.remove("drag-over", "dropzone");
+  });
+
+  const card = event.target.closest(".trip-card");
+  if (card && card.dataset.id !== dragId) {
+    card.classList.add("drag-over");
+  } else {
+    $("timeline")?.classList.add("dropzone");
+  }
+});
+
+$("itinerary").addEventListener("drop", event => {
+  if (!dragId || !event.target.closest("#timeline")) return;
+  event.preventDefault();
+
+  const card = event.target.closest(".trip-card");
+  const id = dragId;
+  dragId = null;
+  clearDragStyles();
+  moveItem(id, state.activeDay, card?.dataset.id || null);
+});
+
+$("dayTabs").addEventListener("dragover", event => {
+  const tab = event.target.closest("[data-day]");
+  if (!dragId || !tab) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+  tab.classList.add("drag-over");
+});
+
+$("dayTabs").addEventListener("dragleave", event => {
+  event.target.closest("[data-day]")?.classList.remove("drag-over");
+});
+
+$("dayTabs").addEventListener("drop", event => {
+  const tab = event.target.closest("[data-day]");
+  if (!dragId || !tab) return;
+  event.preventDefault();
+
+  const id = dragId;
+  dragId = null;
+  clearDragStyles();
+  moveItem(id, Number(tab.dataset.day));
+});
+
+document.addEventListener("dragend", () => {
+  dragId = null;
+  clearDragStyles();
+});
+
+$("itemForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (!$("itemForm").reportValidity()) return;
+
+  const title = $("itemTitle").value.trim();
+  const day = Number($("itemDay").value);
+  const duration = Number($("itemDuration").value);
+
+  if (!title || !state.trip?.days[day] ||
+      !Number.isFinite(duration) || duration < 5 || duration > 720) {
+    return toast("請檢查景點名稱、停留時間與天數。");
+  }
+
+  const found = editingItemId ? findItem(editingItemId) : null;
+
+  if (editingItemId && !found) {
+    $("itemDialog").close();
+    return toast("該項目已不存在，請重新操作。");
+  }
+
+  // 防止新增或改名造成相同名稱的行程。
+  const normalizedTitle = title.replace(/\s+/g, "").toLowerCase();
+  const duplicate = state.trip.days.some(candidateDay =>
+    candidateDay.items.some(item =>
+      item.id !== editingItemId &&
+      item.title.replace(/\s+/g, "").toLowerCase() === normalizedTitle
+    )
+  );
+
+  if (duplicate) {
+    return toast("這個名稱已存在於旅程中，請使用不同名稱，避免重複安排。");
+  }
+
+  const values = {
+    title,
+    time: $("itemTime").value,
+    duration,
+    type: $("itemType").value,
+    description: $("itemDescription").value.trim(),
+    transport: $("itemTransport").value.trim(),
+    notes: $("itemNotes").value.trim()
+  };
+
+  if (found) {
+    Object.assign(found.item, values);
+
+    if (found.day !== day) {
+      const [item] = state.trip.days[found.day].items.splice(found.index, 1);
+      state.trip.days[day].items.push(item);
+      state.expenses.forEach(expense => {
+        if (expense.itemId === item.id) expense.day = day;
+      });
+      invalidateTransport(found.day);
+      invalidateTransport(day);
+    }
+  } else {
+    state.trip.days[day].items.push({
+      ...values,
+      id: uid(),
+      key: "custom-" + uid(),
+      city: state.trip.days[day].city,
+      area: "自訂地點",
+      prefs: [],
+      tags: ["我的私藏"],
+      template: false
+    });
+  }
+
+  state.activeDay = day;
+  editingItemId = null;
+  $("itemDialog").close();
+  finishItineraryMutation();
+  toast("行程已儲存。");
+});
+
+$("closeItemDialog").addEventListener("click", () => $("itemDialog").close());
+$("cancelItemEdit").addEventListener("click", () => $("itemDialog").close());
+
+$("expenseDay").addEventListener("change", () => renderExpenseItemOptions());
+
+$("expenseForm").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!$("expenseForm").reportValidity()) return;
+
+  const name = $("expenseName").value.trim();
+  const amount = Number($("expenseAmount").value);
+  const day = Number($("expenseDay").value);
+  const itemId = $("expenseItem").value || null;
+  const linked = itemId ? findItem(itemId) : null;
+
+  if (!name || !Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
+    return toast("請填寫名稱及大於零的有效金額。");
+  }
+
+  if (day !== -1 && !state.trip?.days[day]) {
+    return toast("請選擇有效天數。");
+  }
+
+  if (itemId && (!linked || linked.day !== day)) {
+    return toast("關聯行程已改變，請重新選擇。");
+  }
+
+  const existing = editingExpenseId
+    ? state.expenses.find(expense => expense.id === editingExpenseId)
+    : null;
+
+  const expense = {
+    id: existing?.id || uid(),
+    name,
+    amount,
+    currency: $("expenseCurrency").value,
+    category: $("expenseCategory").value,
+    day,
+    itemId,
+    itemSnapshot: linked?.item.title || existing?.itemSnapshot || "",
+    createdAt: existing?.createdAt || Date.now()
+  };
+
+  if (existing) Object.assign(existing, expense);
+  else state.expenses.push(expense);
+
+  save();
+  cancelExpenseEditing();
+  renderTrip();
+  renderStats();
+  toast(existing ? "開支已更新。" : "已記下一筆開支。");
+});
+
+$("cancelExpenseEdit").addEventListener("click", cancelExpenseEditing);
+
+$("expenseList").addEventListener("click", event => {
+  const edit = event.target.closest("[data-expense-edit]");
+  if (edit) return startExpenseEditing(edit.dataset.expenseEdit);
+
+  const remove = event.target.closest("[data-expense-delete]");
+  if (!remove) return;
+
+  const id = remove.dataset.expenseDelete;
+  const expense = state.expenses.find(candidate => candidate.id === id);
+  if (!expense || !confirm(`確定刪除開支「${expense.name}」？`)) return;
+
+  state.expenses = state.expenses.filter(candidate => candidate.id !== id);
+  if (editingExpenseId === id) cancelExpenseEditing();
+  save();
+  renderTrip();
+  renderStats();
+  toast("開支已刪除。");
+});
+
+$("baseCurrency").addEventListener("change", event => {
+  const nextBase = event.target.value;
+
+  // 切換貨幣時同步換算總預算，保留原本預算價值。
+  state.budget = Number((
+    state.budget * state.rates[state.base] / state.rates[nextBase]
+  ).toFixed(2));
+
+  state.base = nextBase;
+  $("budgetInput").value = state.budget;
+  save();
+  renderTrip();
+  renderStats();
+});
+
+$("budgetInput").addEventListener("change", event => {
+  const value = Number(event.target.value);
+  if (!event.target.checkValidity() || !Number.isFinite(value) ||
+      value < 0 || value > 1000000000) {
+    event.target.value = state.budget;
+    return toast("請輸入有效的非負預算。");
+  }
+  state.budget = value;
+  save();
+  renderStats();
+});
+
+$("ratesFields").addEventListener("change", event => {
+  const input = event.target.closest("[data-rate]");
+  if (!input) return;
+  const value = Number(input.value);
+
+  if (!input.checkValidity() || !Number.isFinite(value) ||
+      value <= 0 || value > 1000000) {
+    input.value = state.rates[input.dataset.rate];
+    return toast("匯率必須是有效的正數。");
+  }
+
+  state.rates[input.dataset.rate] = value;
+  save();
+  renderTrip();
+  renderStats();
+  toast("匯率已更新，統計已重新換算。");
+});
+
+/* ==========================================================
+   8. 匯出、匯入、清空
+   ========================================================== */
+
+$("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {
+    type: "application/json"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "pinktrip-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast("已匯出行程、開支及去重歷史備份。");
+});
+
+$("importBtn").addEventListener("click", () => {
+  if (generating) return toast("正在生成行程，請稍後再匯入。");
+  $("importFile").click();
+});
+
+$("importFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    if (file.size > 15 * 1024 * 1024) {
+      throw new Error("備份檔超過 15 MB，請檢查檔案。");
+    }
+
+    const imported = validateState(JSON.parse(await file.text()));
+
+    // 讀檔期間若使用者開始生成，不覆蓋正在生成的資料。
+    if (generating) {
+      throw new Error("目前正在生成行程，請稍後重新匯入。");
+    }
+
+    if (!confirm("匯入將替換目前全部行程、開支及去重歷史。\n建議先匯出目前資料。確定匯入？")) {
+      return;
+    }
+
+    state = imported;
+    historySet = new Set(state.history);
+    if (state.trip) rememberSignature(signatureOf(state.trip));
+
+    editingItemId = null;
+    $("itemDialog").close();
+    applySearchState();
+    cancelExpenseEditing();
+    save();
+    renderAll();
+    toast("備份已匯入。");
+  } catch (error) {
+    toast(`匯入失敗：${error.message} 原有資料未更動。`);
+  } finally {
+    event.target.value = "";
+  }
+});
+
+$("resetBtn").addEventListener("click", () => {
+  if (generating) return toast("正在生成行程，請稍後再清空。");
+
+  if (!confirm(
+    "確定清空？\n\n這會刪除全部行程、開支、設定及已生成組合歷史，" +
+    "即使已鎖定也會清除。\n\n建議先匯出備份。"
+  )) return;
+
+  state = createDefaultState();
+  historySet = new Set();
+  editingItemId = null;
+  $("itemDialog").close();
+  applySearchState();
+  cancelExpenseEditing();
+  save();
+  renderAll();
+  toast("已清空紀錄，可以重新出發。");
+});
+
+/* 初次載入不立即覆寫 LocalStorage，避免讀取異常時蓋掉舊資料。 */
+applySearchState();
+renderAll();
+cancelExpenseEditing();
+if (loadWarning) toast(loadWarning);
+</script>
+</body>
+</html>
